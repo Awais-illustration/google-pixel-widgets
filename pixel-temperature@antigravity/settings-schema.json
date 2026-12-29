@@ -1,0 +1,186 @@
+{
+  "section-style": {
+    "type": "section",
+    "description": "Widget Shape, Orientation & Units"
+  },
+  "widget-style": {
+    "type": "combobox",
+    "default": "pebble",
+    "description": "Widget Shape / Layout",
+    "options": {
+      "Pixel Pebble — Incline (↗ 11° / 71°)": "pebble",
+      "Pixel Pebble — Decline (↘ 28°)": "pebble-decline",
+      "Forecast Card — Compact (4×2)": "forecast-compact",
+      "Forecast Card — Full (Hourly + 3-Day + Sun)": "forecast-full",
+      "Sun, Rain & UV Prediction Card": "sun-rain-card",
+      "AQI & Air Quality Gauge Card": "aqi-card",
+      "Horizontal Weather Pill": "pill",
+      "Scallop Weather Badge": "scallop",
+      "Clover Weather Badge": "clover"
+    }
+  },
+  "pebble-tilt": {
+    "type": "combobox",
+    "default": "incline",
+    "description": "Pebble Lean Angle (when using Pixel Pebble)",
+    "options": {
+      "Incline (↗ Bottom-Left to Top-Right, like 11° & 71°)": "incline",
+      "Decline (↘ Top-Left to Bottom-Right, like 28°)": "decline"
+    }
+  },
+  "unit": {
+    "type": "combobox",
+    "default": "C",
+    "description": "Temperature Unit",
+    "options": {
+      "Celsius (°C)": "C",
+      "Fahrenheit (°F)": "F",
+      "Both (°C & °F)": "both"
+    }
+  },
+  "show-unit-letter": {
+    "type": "switch",
+    "default": false,
+    "description": "Include C / F letter after degree symbol"
+  },
+  "icon-style": {
+    "type": "combobox",
+    "default": "pixel3d",
+    "description": "Weather Icon Style",
+    "options": {
+      "Pixel 3D Scallop Sun & Cloud": "pixel3d",
+      "Minimal Line Icons (Outlined)": "line",
+      "Color Weather Emojis (☀️🌧️🥶🥵)": "emoji"
+    }
+  },
+  "enable-animations": {
+    "type": "switch",
+    "default": true,
+    "description": "Live weather animations (rain, snow, sun pulse, drifting clouds, stars)"
+  },
+  "show-emoji-badge": {
+    "type": "switch",
+    "default": true,
+    "description": "Show emoji next to condition label"
+  },
+  "show-aqi": {
+    "type": "switch",
+    "default": true,
+    "description": "Show US AQI badge (Air Quality Index)"
+  },
+  "section-appearance": {
+    "type": "section",
+    "description": "Appearance & Material You Theme"
+  },
+  "color-mode": {
+    "type": "combobox",
+    "default": "auto",
+    "description": "Light / Dark Mode",
+    "options": {
+      "Auto (Follow Linux Mint System Theme)": "auto",
+      "Light Mode": "light",
+      "Dark Mode": "dark"
+    }
+  },
+  "color-theme": {
+    "type": "combobox",
+    "default": "peach",
+    "description": "Material You Palette",
+    "options": {
+      "Warm Peach (Matches 71° screenshot)": "peach",
+      "Lemongrass Olive (Matches 11° screenshot)": "lemongrass",
+      "Warm Cream (Matches 28° screenshot)": "cream",
+      "Ocean Blue": "ocean",
+      "Forest Sage": "sage",
+      "Soft Lavender": "lavender",
+      "Neutral Mono": "mono"
+    }
+  },
+  "surface-style": {
+    "type": "combobox",
+    "default": "solid",
+    "description": "Surface Style",
+    "options": {
+      "Solid Pixel Card": "solid",
+      "Frosted Translucent": "translucent",
+      "Minimal (Floating Text Only)": "minimal"
+    }
+  },
+  "surface-opacity": {
+    "type": "spinbutton",
+    "default": 98,
+    "min": 25,
+    "max": 100,
+    "step": 1,
+    "units": "%",
+    "description": "Background Opacity"
+  },
+  "widget-scale": {
+    "type": "combobox",
+    "default": "1.0",
+    "description": "Widget Size",
+    "options": {
+      "Compact (80%)": "0.8",
+      "Small (90%)": "0.9",
+      "Standard (100%)": "1.0",
+      "Large (115%)": "1.15",
+      "Extra Large (130%)": "1.3",
+      "Huge (150%)": "1.5"
+    }
+  },
+  "font-family": {
+    "type": "combobox",
+    "default": "Montserrat",
+    "description": "Typography",
+    "options": {
+      "Montserrat (Pixel Geometric)": "Montserrat",
+      "Inter": "Inter",
+      "Ubuntu": "Ubuntu",
+      "Noto Sans": "Noto Sans",
+      "DejaVu Sans": "DejaVu Sans"
+    }
+  },
+  "show-shadow": {
+    "type": "switch",
+    "default": true,
+    "description": "Soft Material Drop Shadow"
+  },
+  "section-location": {
+    "type": "section",
+    "description": "Location & Refresh"
+  },
+  "location-preset": {
+    "type": "combobox",
+    "default": "auto_ip",
+    "description": "Location Preset",
+    "options": {
+      "Auto-Detect via IP (Recommended)": "auto_ip",
+      "Search Custom City Name": "custom_city",
+      "Custom GPS Coordinates": "custom_coords"
+    }
+  },
+  "weather-city": {
+    "type": "entry",
+    "default": "",
+    "description": "Custom City Name / Label"
+  },
+  "manual-lat": {
+    "type": "entry",
+    "default": "",
+    "description": "Manual Latitude (for Custom GPS)"
+  },
+  "manual-lon": {
+    "type": "entry",
+    "default": "",
+    "description": "Manual Longitude (for Custom GPS)"
+  },
+  "weather-refresh-min": {
+    "type": "spinbutton",
+    "default": 10,
+    "min": 5,
+    "max": 120,
+    "step": 5,
+    "units": "min",
+    "description": "Weather & AQI Refresh Interval"
+  }
+}
