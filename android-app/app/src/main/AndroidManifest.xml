@@ -12,6 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PixelWidgets">
 
+        <!-- Ultra-simple 2-option launcher app: Clock & Weather -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -22,58 +23,51 @@
             </intent-filter>
         </activity>
 
-        <!-- Widget 1: Pixel Scallop Analog Clock -->
-        <receiver
-            android:name=".ClockScallopWidget"
+        <!-- On-spot Clock customization screen (reconfigurable pencil icon) -->
+        <activity
+            android:name=".ClockConfigActivity"
             android:exported="true"
-            android:label="@string/widget_clock_scallop">
+            android:label="Customize Pixel Clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- On-spot Weather customization screen (reconfigurable pencil icon) -->
+        <activity
+            android:name=".WeatherConfigActivity"
+            android:exported="true"
+            android:label="Customize Pixel Weather">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Widget 1: Pixel Clock (all 7 shapes & styles) -->
+        <receiver
+            android:name=".PixelClockWidget"
+            android:exported="true"
+            android:label="@string/widget_clock">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_clock_scallop_info" />
+                android:resource="@xml/widget_clock_info" />
         </receiver>
 
-        <!-- Widget 2: Pixel Stacked Digital Clock -->
+        <!-- Widget 2: Pixel Weather (all 7 shapes & styles) -->
         <receiver
-            android:name=".ClockStackedWidget"
+            android:name=".PixelWeatherWidget"
             android:exported="true"
-            android:label="@string/widget_clock_stacked">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_clock_stacked_info" />
-        </receiver>
-
-        <!-- Widget 3: Pixel Weather Pebble -->
-        <receiver
-            android:name=".WeatherPebbleWidget"
-            android:exported="true"
-            android:label="@string/widget_weather_pebble">
+            android:label="@string/widget_weather">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.awais.pixelwidgets.ACTION_REFRESH_WEATHER" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_weather_pebble_info" />
-        </receiver>
-
-        <!-- Widget 4: Pixel Weather Pill -->
-        <receiver
-            android:name=".WeatherPillWidget"
-            android:exported="true"
-            android:label="@string/widget_weather_pill">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.awais.pixelwidgets.ACTION_REFRESH_WEATHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_weather_pill_info" />
+                android:resource="@xml/widget_weather_info" />
         </receiver>
 
     </application>
