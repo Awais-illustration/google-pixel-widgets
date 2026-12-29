@@ -191,12 +191,12 @@ class PixelWeatherWidget : AppWidgetProvider() {
 
                     val arcRect = RectF(cx - 155f, cy - 135f, cx + 155f, cy + 175f)
                     val trackP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE; strokeWidth = 34f; strokeCap = Paint.Cap.ROUND; color = pal.surfaceVariant
+                        this.style = Paint.Style.STROKE; strokeWidth = 34f; strokeCap = Paint.Cap.ROUND; color = pal.surfaceVariant
                     }
                     c.drawArc(arcRect, 135f, 270f, false, trackP)
 
                     val fillP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE; strokeWidth = 34f; strokeCap = Paint.Cap.ROUND; color = aqiColor
+                        this.style = Paint.Style.STROKE; strokeWidth = 34f; strokeCap = Paint.Cap.ROUND; color = aqiColor
                     }
                     val sweep = (wx.aqi.coerceIn(0, 200) / 200f) * 270f
                     c.drawArc(arcRect, 135f, sweep, false, fillP)
