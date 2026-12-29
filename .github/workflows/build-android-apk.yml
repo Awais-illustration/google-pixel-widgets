@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk ../google-pixel-widgets.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-pixel-widgets-apk
+          path: google-pixel-widgets.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "Google Pixel Widgets v1.0.0 (Android APK)"
+          body: |
+            Installable Android app (**real native home screen widgets** — no web shortcuts!).
+
+            ### How to Install on Android (Motorola G75, Pixel, Samsung, etc.)
+            1. Download **`google-pixel-widgets.apk`** below.
+            2. Open it and tap **Install** (allow "Install unknown apps" for your browser if asked).
+            3. Open **Pixel Widgets** to pick your Material You palette, Light/Dark mode, and °C/°F.
+            4. Tap any **➕ Add** button inside the app, **OR** long-press your home screen → **Widgets** → **Pixel Widgets** and drag them onto your home screen!
+
+            ### Included Native Widgets
+            - **Pixel Scallop Clock** (12-lobe analog with live sweeping teal second dot)
+            - **Pixel Stacked Clock** (Lockscreen stacked digital)
+            - **Pixel Weather Pebble** (Live Open-Meteo weather + US AQI, tap to refresh)
+            - **Pixel Weather Pill** (Wide 4×1 live weather pill with city & high/low)
+          files: google-pixel-widgets.apk
