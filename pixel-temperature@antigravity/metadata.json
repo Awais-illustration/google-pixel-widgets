@@ -1,0 +1,9 @@
+{
+    "uuid": "pixel-temperature@antigravity",
+    "name": "Pixel Weather & Temperature",
+    "description": "Google Pixel Weather inspired animated desklet with auto IP location, custom city search, hourly & daily forecast cards, US AQI & PM2.5, Pixel 3D / Line / Emoji animated icons, and live Light/Dark mode.",
+    "max-instances": "10",
+    "prevent-decorations": true,
+    "version": "2.0.0",
+    "author": "Antigravity"
+}
