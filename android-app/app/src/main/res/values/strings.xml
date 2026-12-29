@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pixel Widgets</string>
-    <string name="widget_clock_scallop">Pixel Scallop Clock</string>
-    <string name="widget_clock_scallop_desc">Google Pixel 12-lobe scalloped analog clock</string>
-    <string name="widget_clock_stacked">Pixel Stacked Clock</string>
-    <string name="widget_clock_stacked_desc">Google Pixel lockscreen stacked digital clock</string>
-    <string name="widget_weather_pebble">Pixel Weather Pebble</string>
-    <string name="widget_weather_pebble_desc">Live Open-Meteo weather in a tilted Pixel pebble</string>
-    <string name="widget_weather_pill">Pixel Weather Pill</string>
-    <string name="widget_weather_pill_desc">Wide live weather pill with city and high/low</string>
+    <string name="widget_clock">Pixel Clock</string>
+    <string name="widget_clock_desc">7 Google Pixel clock shapes with live Material You colors. Long-press to customize.</string>
+    <string name="widget_weather">Pixel Weather</string>
+    <string name="widget_weather_desc">7 Google Pixel weather &amp; AQI styles with live forecast. Long-press to customize.</string>
 </resources>
