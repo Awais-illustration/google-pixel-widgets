@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#262F1D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pixel Mint Widgets — Live Explorer & Android Web App</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121512;
+      --panel: #1b1f1b;
+      --panel-border: rgba(255, 255, 255, 0.09);
+      --text: #eef3ec;
+      --muted: #a4b0a1;
+      --accent: #c6e28f;
+    }
+    body.light-ui {
+      --bg: #f3f5f1;
+      --panel: #ffffff;
+      --panel-border: rgba(0, 0, 0, 0.08);
+      --text: #1c221b;
+      --muted: #5a6657;
+      --accent: #335616;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.8vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+    .btn {
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary {
+      background: var(--accent);
+      color: #16200d;
+      border-color: transparent;
+    }
+    body.light-ui .btn.primary { color: #f6fbef; }
+    .stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      align-items: center;
+      justify-items: center;
+      padding: 28px 16px;
+      border-radius: 32px;
+      background: radial-gradient(circle at top left, rgba(198,226,143,0.10), transparent 45%),
+                  radial-gradient(circle at bottom right, rgba(255,190,139,0.10), transparent 45%),
+                  var(--panel);
+      border: 1px solid var(--panel-border);
+      min-height: 360px;
+    }
+    .widget-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .widget-svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.24));
+      user-select: none;
+    }
+    .widget-svg.wide {
+      max-width: 380px;
+    }
+    .slot-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .controls {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      padding: 16px;
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+    }
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .control label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .control select, .control input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      outline: none;
+    }
+    .city-row {
+      display: flex;
+      gap: 6px;
+    }
+    .city-row input { flex: 1; min-width: 0; }
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .palette-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .dot.active {
+      border-color: var(--text);
+      transform: scale(1.15);
+    }
+    body.focus-mode header,
+    body.focus-mode .controls,
+    body.focus-mode .slot-label,
+    body.focus-mode .status-bar {
+      display: none;
+    }
+    body.focus-mode .app {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    body.focus-mode .stage {
+      background: transparent;
+      border: none;
+      width: 100%;
+    }
+    .exit-focus {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+    }
+    body.focus-mode .exit-focus {
+      display: inline-flex;
+      opacity: 0.55;
+    }
+    body.focus-mode .exit-focus:hover { opacity: 1; }
+    @media (max-width: 600px) {
+      .stage { padding: 20px 10px; gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="btn exit-focus" id="exitFocusBtn">Show Controls</button>
+
+  <div class="app">
+    <header>
+      <div>
+        <h1>Pixel Mint Widgets</h1>
+        <p>Live explorer for Linux Mint desklets &amp; installable web app for Android (Motorola G75)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="refreshWeatherBtn">↻ Refresh Weather</button>
+        <button class="btn" id="focusBtn">Fullscreen Mode</button>
+        <button class="btn primary" id="installBtn" style="display:none;">Install App</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="widget-slot">
+        <svg id="clockSvg" class="widget-svg" viewBox="0 0 320 320" aria-label="Pixel Clock Widget"></svg>
+        <div class="slot-label" id="clockLabel">Pixel Clock · Scallop</div>
+      </div>
+
+      <div class="widget-slot">
+        <svg id="weatherSvg" class="widget-svg" viewBox="0 0 320 320" aria-label="Pixel Weather Widget"></svg>
+        <div class="slot-label" id="weatherLabel">Pixel Weather · Pebble</div>
+      </div>
+    </main>
+
+    <section class="controls" aria-label="Widget customization">
+      <div class="control">
+        <label for="clockStyle">Clock Style</label>
+        <select id="clockStyle">
+          <option value="pixel-scallop">Pixel Scallop (Minimal)</option>
+          <option value="scallop-classic">Scallop Classic (Numerals)</option>
+          <option value="pebble-analog">Pixel Pebble (Tilted)</option>
+          <option value="clover-analog">Pixel Clover (4-Lobe)</option>
+          <option value="squircle">Squircle Analog</option>
+          <option value="stacked">Stacked Digital (Lockscreen)</option>
+          <option value="horizontal">Horizontal Digital (At a Glance)</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="weatherStyle">Weather Style</label>
+        <select id="weatherStyle">
+          <option value="pebble">Pixel Pebble (Incline ↗)</option>
+          <option value="pebble-decline">Pixel Pebble (Decline ↘)</option>
+          <option value="forecast-compact">Forecast Card (Compact)</option>
+          <option value="aqi-card">AQI &amp; Air Quality Card</option>
+          <option value="pill">Horizontal Weather Pill</option>
+          <option value="scallop">Scallop Weather Badge</option>
+          <option value="clover">Clover Weather Badge</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>Color Palette</label>
+        <div class="palette-dots" id="paletteDots"></div>
+      </div>
+
+      <div class="control">
+        <label for="colorMode">Light / Dark Mode</label>
+        <select id="colorMode">
+          <option value="auto">Auto (System)</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="timeFormat">Time &amp; Temp Units</label>
+        <div class="city-row">
+          <select id="timeFormat" style="flex:1;">
+            <option value="12">12-Hour</option>
+            <option value="24">24-Hour</option>
+          </select>
+          <select id="tempUnit" style="flex:1;">
+            <option value="C">°C</option>
+            <option value="F">°F</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="locationPreset">Weather Location</label>
+        <select id="locationPreset">
+          <option value="auto_ip">Auto-Detect (Your Area)</option>
+          <option value="custom">Search Any City</option>
+        </select>
+      </div>
+
+      <div class="control" id="citySearchWrap" style="display:none; grid-column: span 1;">
+        <label for="cityInput">Search City</label>
+        <div class="city-row">
+          <input id="cityInput" type="text" placeholder="e.g. Islamabad" />
+          <button class="btn" id="citySearchBtn" type="button">Go</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="weatherStatus">Loading live weather from Open-Meteo…</span>
+      <span>Tip on Android: open menu ⋮ → <strong>Add to Home screen</strong> to install</span>
+    </div>
+  </div>
+
+  <script>
+    const PALETTES = {
+      lemongrass: {
+        swatch: "#E2F0C9",
+        light: { surface: "#E2F0C9", surfaceVariant: "#D0E4AD", innerCard: "#F4FAE6", primary: "#335616", secondary: "#516B3A", tertiary: "#1C6F73", onSurface: "#2C4915", onSurfaceVar: "#4D6636" },
+        dark:  { surface: "#262F1D", surfaceVariant: "#333F26", innerCard: "#303B24", primary: "#C6E28F", secondary: "#A5BE7E", tertiary: "#68CFD3", onSurface: "#E2F0C9", onSurfaceVar: "#B0C299" }
+      },
+      peach: {
+        swatch: "#FFE3D5",
+        light: { surface: "#FEF0E7", surfaceVariant: "#F8E0D1", innerCard: "#FFFBF8", primary: "#915825", secondary: "#7A502E", tertiary: "#DA6F26", onSurface: "#7A471D", onSurfaceVar: "#8B6141" },
+        dark:  { surface: "#30231C", surfaceVariant: "#413026", innerCard: "#3B2C23", primary: "#FFBE8B", secondary: "#E1BDA1", tertiary: "#FFA966", onSurface: "#FFE9D9", onSurfaceVar: "#D0B19B" }
+      },
+      cream: {
+        swatch: "#FDF1E8",
+        light: { surface: "#FDF1E8", surfaceVariant: "#F3E3D8", innerCard: "#FFFFFF", primary: "#2B2A29", secondary: "#5A5754", tertiary: "#3283DB", onSurface: "#272524", onSurfaceVar: "#635E5A" },
+        dark:  { surface: "#242221", surfaceVariant: "#353230", innerCard: "#302D2C", primary: "#F1EBE6", secondary: "#C6BEB7", tertiary: "#82C8FF", onSurface: "#F4EFEA", onSurfaceVar: "#B7B0AA" }
+      },
+      ocean: {
+        swatch: "#D7ECF8",
+        light: { surface: "#D7ECF8", surfaceVariant: "#BDDFEF", innerCard: "#F7FDFF", primary: "#0B567A", secondary: "#3A647B", tertiary: "#C84752", onSurface: "#06324A", onSurfaceVar: "#355568" },
+        dark:  { surface: "#192730", surfaceVariant: "#253844", innerCard: "#21333E", primary: "#8FD3F6", secondary: "#A9C6D6", tertiary: "#FFA8AF", onSurface: "#DCEFF9", onSurfaceVar: "#9CB8C7" }
+      },
+      sage: {
+        swatch: "#D7ECDA",
+        light: { surface: "#D7ECDA", surfaceVariant: "#BCDDC0", innerCard: "#F6FDF7", primary: "#1F6337", secondary: "#4B6350", tertiary: "#C45A32", onSurface: "#0F381E", onSurfaceVar: "#3B5742" },
+        dark:  { surface: "#1B2A20", surfaceVariant: "#273B2E", innerCard: "#233529", primary: "#93D9A6", secondary: "#A8C8B0", tertiary: "#FFB396", onSurface: "#D8EEDF", onSurfaceVar: "#9CBC9E" }
+      },
+      lavender: {
+        swatch: "#E7DFFF",
+        light: { surface: "#E7DFFF", surfaceVariant: "#D2C5FC", innerCard: "#F9F7FF", primary: "#4F36B8", secondary: "#5C547A", tertiary: "#B93F74", onSurface: "#251461", onSurfaceVar: "#4E4370" },
+        dark:  { surface: "#241F36", surfaceVariant: "#332C4B", innerCard: "#2E2844", primary: "#CBC0FF", secondary: "#C0B7DC", tertiary: "#FFA9CD", onSurface: "#EBE5FF", onSurfaceVar: "#B5ADD0" }
+      },
+      mono: {
+        swatch: "#E4E9E6",
+        light: { surface: "#F2F4F2", surfaceVariant: "#DFE3E0", innerCard: "#FFFFFF", primary: "#1F2421", secondary: "#49524C", tertiary: "#4A6655", onSurface: "#141816", onSurfaceVar: "#545D57" },
+        dark:  { surface: "#1C1F1E", surfaceVariant: "#2B2F2D", innerCard: "#272B2A", primary: "#E4E9E6", secondary: "#BAC2BD", tertiary: "#9FC2AC", onSurface: "#EEF2EF", onSurfaceVar: "#AAB4AE" }
+      }
+    };
+
+    const WMO = {
+      0: { label: "Sunny", emoji: "☀️", night: "🌙" },
+      1: { label: "Mostly Sunny", emoji: "🌤️", night: "🌙" },
+      2: { label: "Partly Cloudy", emoji: "⛅", night: "☁️" },
+      3: { label: "Cloudy", emoji: "☁️", night: "☁️" },
+      45: { label: "Foggy", emoji: "🌫️", night: "🌫️" },
+      48: { label: "Rime Fog", emoji: "🌫️", night: "🌫️" },
+      51: { label: "Light Drizzle", emoji: "🌦️", night: "🌧️" },
+      53: { label: "Drizzle", emoji: "🌧️", night: "🌧️" },
+      55: { label: "Heavy Drizzle", emoji: "🌧️", night: "🌧️" },
+      61: { label: "Light Rain", emoji: "🌦️", night: "🌧️" },
+      63: { label: "Rain", emoji: "🌧️", night: "🌧️" },
+      65: { label: "Heavy Rain", emoji: "🌧️", night: "🌧️" },
+      71: { label: "Light Snow", emoji: "🌨️", night: "🌨️" },
+      73: { label: "Snow", emoji: "❄️", night: "❄️" },
+      75: { label: "Heavy Snow", emoji: "❄️", night: "❄️" },
+      80: { label: "Showers", emoji: "🌦️", night: "🌧️" },
+      81: { label: "Rain Showers", emoji: "🌧️", night: "🌧️" },
+      82: { label: "Heavy Showers", emoji: "⛈️", night: "⛈️" },
+      95: { label: "Thunderstorm", emoji: "⛈️", night: "⛈️" }
+    };
+
+    const state = JSON.parse(localStorage.getItem("pixel-mint-state") || "{}");
+    const cfg = {
+      clockStyle: state.clockStyle || "pixel-scallop",
+      weatherStyle: state.weatherStyle || "pebble",
+      palette: state.palette || "lemongrass",
+      colorMode: state.colorMode || "auto",
+      timeFormat: state.timeFormat || "12",
+      tempUnit: state.tempUnit || "C",
+      locationPreset: state.locationPreset || "auto_ip",
+      customCity: state.customCity || null
+    };
+
+    let weatherData = {
+      city: "Local Area",
+      tempC: 22,
+      feelsC: 21,
+      humidity: 48,
+      windKmh: 9,
+      wmo: 0,
+      isDay: 1,
+      highC: 25,
+      lowC: 11,
+      aqi: 62,
+      pm25: 17,
+      hourly: [
+        { h: "Now", t: 22, e: "☀️" },
+        { h: "1PM", t: 24, e: "☀️" },
+        { h: "2PM", t: 25, e: "🌤️" },
+        { h: "3PM", t: 24, e: "⛅" }
+      ],
+      live: false
+    };
+
+    function saveCfg() {
+      localStorage.setItem("pixel-mint-state", JSON.stringify(cfg));
+    }
+
+    function isDarkMode() {
+      if (cfg.colorMode === "dark") return true;
+      if (cfg.colorMode === "light") return false;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function getPal() {
+      const dark = isDarkMode();
+      document.body.classList.toggle("light-ui", !dark);
+      const p = PALETTES[cfg.palette] || PALETTES.lemongrass;
+      return dark ? p.dark : p.light;
+    }
+
+    // ---- SVG Shape Path Generators matching Cinnamon Desklets ----
+    function polarPath(cx, cy, rFn, steps = 220) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const r = rFn(a);
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+      }
+      return `M${pts[0]}L${pts.slice(1).join("L")}Z`;
+    }
+
+    function scallopD(cx, cy, baseR, lobes = 12, amp = 0.056) {
+      return polarPath(cx, cy, (a) => baseR * (1 + amp * Math.cos(lobes * a)), 220);
+    }
+
+    function cloverD(cx, cy, baseR, amp = 0.125) {
+      return polarPath(cx, cy, (a) => baseR * (1 + amp * Math.cos(4 * a)), 200);
+    }
+
+    function pebbleD(cx, cy, rx, ry, tiltRad = -0.46) {
+      const pts = [];
+      const steps = 160;
+      const cosT = Math.cos(tiltRad), sinT = Math.sin(tiltRad);
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const ct = Math.cos(t), st = Math.sin(t);
+        const x0 = rx * Math.sign(ct) * Math.pow(Math.abs(ct), 0.86);
+        const y0 = ry * Math.sign(st) * Math.pow(Math.abs(st), 0.86);
+        const x = cx + x0 * cosT - y0 * sinT;
+        const y = cy + x0 * sinT + y0 * cosT;
+        pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+      }
+      return `M${pts[0]}L${pts.slice(1).join("L")}Z`;
+    }
+
+    function squircleD(cx, cy, rx, ry, power = 4.2) {
+      const pts = [];
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const ct = Math.cos(t), st = Math.sin(t);
+        const x = cx + rx * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / power);
+        const y = cy + ry * Math.sign(st) * Math.pow(Math.abs(st), 2 / power);
+        pts.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+      }
+      return `M${pts[0]}L${pts.slice(1).join("L")}Z`;
+    }
+
+    function renderClock() {
+      const svg = document.getElementById("clockSvg");
+      const pal = getPal();
+      const now = new Date();
+      const h24 = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const ms = now.getMilliseconds();
+      const is24 = cfg.timeFormat === "24";
+      const hDisp = is24 ? String(h24).padStart(2, "0") : String(h24 % 12 || 12).padStart(2, "0");
+      const mDisp = String(m).padStart(2, "0");
+      const ampm = h24 >= 12 ? "PM" : "AM";
+      const dateStr = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+      const secAngle = ((s + ms / 1000) / 60) * 360 - 90;
+      const minAngle = ((m + s / 60) / 60) * 360 - 90;
+      const hrAngle = (((h24 % 12) + m / 60) / 12) * 360 - 90;
+
+      const labelMap = {
+        "pixel-scallop": "Pixel Scallop",
+        "scallop-classic": "Scallop Classic",
+        "pebble-analog": "Pixel Pebble",
+        "clover-analog": "Pixel Clover",
+        "squircle": "Squircle Analog",
+        "stacked": "Stacked Digital",
+        "horizontal": "Horizontal Digital"
+      };
+      document.getElementById("clockLabel").textContent = `Pixel Clock · ${labelMap[cfg.clockStyle]}`;
+
+      if (cfg.clockStyle === "stacked") {
+        svg.setAttribute("viewBox", "0 0 300 320");
+        svg.classList.remove("wide");
+        svg.innerHTML = `
+          <path d="${squircleD(150, 160, 132, 146, 4.4)}" fill="${pal.surface}" />
+          <text x="150" y="138" text-anchor="middle" font-size="112" font-weight="800" fill="${pal.primary}" letter-spacing="-4">${hDisp}</text>
+          <text x="150" y="236" text-anchor="middle" font-size="112" font-weight="800" fill="${pal.secondary}" letter-spacing="-4">${mDisp}</text>
+          <text x="150" y="276" text-anchor="middle" font-size="16" font-weight="600" fill="${pal.onSurfaceVar}">${dateStr}${is24 ? "" : " · " + ampm}</text>
+        `;
+        return;
+      }
+
+      if (cfg.clockStyle === "horizontal") {
+        svg.setAttribute("viewBox", "0 0 380 180");
+        svg.classList.add("wide");
+        svg.innerHTML = `
+          <rect x="14" y="20" width="352" height="140" rx="70" fill="${pal.surface}" />
+          <text x="190" y="96" text-anchor="middle" font-size="68" font-weight="800" fill="${pal.primary}" letter-spacing="-2">${hDisp}:${mDisp}${is24 ? "" : ""}</text>
+          <text x="190" y="132" text-anchor="middle" font-size="17" font-weight="600" fill="${pal.onSurfaceVar}">${dateStr}${is24 ? "" : " · " + ampm}</text>
+        `;
+        return;
+      }
+
+      svg.setAttribute("viewBox", "0 0 320 320");
+      svg.classList.remove("wide");
+
+      let bgPath = scallopD(160, 160, 136, 12, 0.056);
+      if (cfg.clockStyle === "pebble-analog") bgPath = pebbleD(160, 160, 142, 124, -0.46);
+      if (cfg.clockStyle === "clover-analog") bgPath = cloverD(160, 160, 128, 0.125);
+      if (cfg.clockStyle === "squircle") bgPath = squircleD(160, 160, 134, 134, 4.2);
+
+      const secRad = (secAngle * Math.PI) / 180;
+      const sx = 160 + 104 * Math.cos(secRad);
+      const sy = 160 + 104 * Math.sin(secRad);
+
+      const minRad = (minAngle * Math.PI) / 180;
+      const mx = 160 + 88 * Math.cos(minRad);
+      const my = 160 + 88 * Math.sin(minRad);
+
+      const hrRad = (hrAngle * Math.PI) / 180;
+      const hx = 160 + 54 * Math.cos(hrRad);
+      const hy = 160 + 54 * Math.sin(hrRad);
+
+      const numerals = cfg.clockStyle === "scallop-classic" ? `
+        <text x="160" y="66" text-anchor="middle" font-size="22" font-weight="700" fill="${pal.onSurfaceVar}">12</text>
+        <text x="256" y="168" text-anchor="middle" font-size="22" font-weight="700" fill="${pal.onSurfaceVar}">3</text>
+        <text x="160" y="268" text-anchor="middle" font-size="22" font-weight="700" fill="${pal.onSurfaceVar}">6</text>
+        <text x="64" y="168" text-anchor="middle" font-size="22" font-weight="700" fill="${pal.onSurfaceVar}">9</text>
+        <rect x="114" y="198" width="92" height="24" rx="12" fill="${pal.surfaceVariant}" />
+        <text x="160" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="${pal.onSurface}">${dateStr}</text>
+      ` : "";
+
+      svg.innerHTML = `
+        <path d="${bgPath}" fill="${pal.surface}" />
+        ${numerals}
+        <line x1="160" y1="160" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${pal.primary}" stroke-width="18" stroke-linecap="round" />
+        <line x1="160" y1="160" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${pal.secondary}" stroke-width="14" stroke-linecap="round" />
+        <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8.5" fill="${pal.tertiary}" />
+        <circle cx="160" cy="160" r="10" fill="${pal.primary}" />
+        <circle cx="160" cy="160" r="4" fill="${pal.surface}" />
+      `;
+    }
+
+    function fmtTemp(c) {
+      if (cfg.tempUnit === "F") return Math.round(c * 9 / 5 + 32);
+      return Math.round(c);
+    }
+
+    function getAqiColor(aqi) {
+      if (aqi <= 50) return "#22c55e";
+      if (aqi <= 100) return "#eab308";
+      if (aqi <= 150) return "#f97316";
+      if (aqi <= 200) return "#ef4444";
+      return "#a855f7";
+    }
+
+    function getAqiLabel(aqi) {
+      if (aqi <= 50) return "Good";
+      if (aqi <= 100) return "Moderate";
+      if (aqi <= 150) return "Sensitive";
+      if (aqi <= 200) return "Unhealthy";
+      return "Hazardous";
+    }
+
+    function renderWeather() {
+      const svg = document.getElementById("weatherSvg");
+      const pal = getPal();
+      const meta = WMO[weatherData.wmo] || WMO[0];
+      const emoji = weatherData.isDay ? meta.emoji : meta.night;
+      const t = fmtTemp(weatherData.tempC);
+      const hi = fmtTemp(weatherData.highC);
+      const lo = fmtTemp(weatherData.lowC);
+      const unitSym = cfg.tempUnit === "F" ? "°F" : "°C";
+
+      const labelMap = {
+        pebble: "Pebble Incline",
+        "pebble-decline": "Pebble Decline",
+        "forecast-compact": "Forecast Card",
+        "aqi-card": "AQI Gauge",
+        pill: "Weather Pill",
+        scallop: "Scallop Badge",
+        clover: "Clover Badge"
+      };
+      document.getElementById("weatherLabel").textContent = `Pixel Weather · ${labelMap[cfg.weatherStyle]}`;
+
+      if (cfg.weatherStyle === "pill") {
+        svg.setAttribute("viewBox", "0 0 380 150");
+        svg.classList.add("wide");
+        svg.innerHTML = `
+          <rect x="14" y="20" width="352" height="110" rx="55" fill="${pal.surface}" />
+          <text x="68" y="90" text-anchor="middle" font-size="48">${emoji}</text>
+          <text x="164" y="88" text-anchor="middle" font-size="52" font-weight="800" fill="${pal.primary}">${t}°</text>
+          <text x="234" y="68" font-size="18" font-weight="700" fill="${pal.onSurface}">${weatherData.city}</text>
+          <text x="234" y="92" font-size="13" font-weight="600" fill="${pal.onSurfaceVar}">${meta.label} · H:${hi}° L:${lo}°</text>
+        `;
+        return;
+      }
+
+      if (cfg.weatherStyle === "forecast-compact") {
+        svg.setAttribute("viewBox", "0 0 380 260");
+        svg.classList.add("wide");
+        const cols = weatherData.hourly.slice(0, 4).map((it, idx) => {
+          const x = 58 + idx * 88;
+          return `
+            <rect x="${x - 36}" y="148" width="72" height="82" rx="22" fill="${pal.innerCard}" opacity="0.88" />
+            <text x="${x}" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="${pal.onSurfaceVar}">${it.h}</text>
+            <text x="${x}" y="198" text-anchor="middle" font-size="24">${it.e}</text>
+            <text x="${x}" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="${pal.primary}">${fmtTemp(it.t)}°</text>
+          `;
+        }).join("");
+        svg.innerHTML = `
+          <path d="${squircleD(190, 130, 178, 120, 4.5)}" fill="${pal.surface}" />
+          <text x="38" y="62" font-size="22" font-weight="700" fill="${pal.onSurface}">${weatherData.city}</text>
+          <text x="38" y="86" font-size="14" font-weight="600" fill="${pal.onSurfaceVar}">${meta.label} · Feels ${fmtTemp(weatherData.feelsC)}${unitSym}</text>
+          <text x="38" y="132" font-size="46" font-weight="800" fill="${pal.primary}">${t}°</text>
+          <text x="148" y="128" font-size="14" font-weight="600" fill="${pal.onSurfaceVar}">H:${hi}°  L:${lo}°</text>
+          <text x="316" y="98" text-anchor="middle" font-size="64">${emoji}</text>
+          ${cols}
+        `;
+        return;
+      }
+
+      if (cfg.weatherStyle === "aqi-card") {
+        svg.setAttribute("viewBox", "0 0 320 320");
+        svg.classList.remove("wide");
+        const aqiCol = getAqiColor(weatherData.aqi);
+        const pct = Math.min(1, weatherData.aqi / 200);
+        const r = 82;
+        const circ = 2 * Math.PI * r;
+        const dash = `${(circ * 0.75 * pct).toFixed(1)} ${circ.toFixed(1)}`;
+        svg.innerHTML = `
+          <path d="${squircleD(160, 160, 136, 136, 4.2)}" fill="${pal.surface}" />
+          <text x="160" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="${pal.onSurfaceVar}" letter-spacing="1">AIR QUALITY · ${weatherData.city.toUpperCase()}</text>
+          <circle cx="160" cy="172" r="${r}" fill="none" stroke="${pal.surfaceVariant}" stroke-width="18" stroke-linecap="round"
+                  stroke-dasharray="${(circ * 0.75).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(135 160 172)" />
+          <circle cx="160" cy="172" r="${r}" fill="none" stroke="${aqiCol}" stroke-width="18" stroke-linecap="round"
+                  stroke-dasharray="${dash}" transform="rotate(135 160 172)" />
+          <text x="160" y="176" text-anchor="middle" font-size="56" font-weight="800" fill="${pal.primary}">${Math.round(weatherData.aqi)}</text>
+          <text x="160" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="${pal.onSurface}">${getAqiLabel(weatherData.aqi)}</text>
+          <text x="160" y="264" text-anchor="middle" font-size="13" font-weight="600" fill="${pal.onSurfaceVar}">PM2.5: ${weatherData.pm25} µg/m³ · Humidity: ${weatherData.humidity}%</text>
+        `;
+        return;
+      }
+
+      svg.setAttribute("viewBox", "0 0 320 320");
+      svg.classList.remove("wide");
+      let bg = pebbleD(160, 160, 140, 118, -0.58);
+      if (cfg.weatherStyle === "pebble-decline") bg = pebbleD(160, 160, 140, 118, 0.58);
+      if (cfg.weatherStyle === "scallop") bg = scallopD(160, 160, 134, 12, 0.056);
+      if (cfg.weatherStyle === "clover") bg = cloverD(160, 160, 128, 0.125);
+
+      svg.innerHTML = `
+        <path d="${bg}" fill="${pal.surface}" />
+        <text x="160" y="114" text-anchor="middle" font-size="54">${emoji}</text>
+        <text x="160" y="196" text-anchor="middle" font-size="78" font-weight="800" fill="${pal.primary}" letter-spacing="-3">${t}°</text>
+        <text x="160" y="228" text-anchor="middle" font-size="14" font-weight="700" fill="${pal.onSurface}">${weatherData.city}</text>
+        <text x="160" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="${pal.onSurfaceVar}">${meta.label} · AQI ${Math.round(weatherData.aqi)}</text>
+      `;
+    }
+
+    async function fetchWeather() {
+      const status = document.getElementById("weatherStatus");
+      try {
+        let loc;
+        if (cfg.locationPreset === "custom" && cfg.customCity) {
+          loc = cfg.customCity;
+        } else {
+          const r = await fetch("https://ipwho.is/");
+          const j = await r.json();
+          if (!j.success) throw new Error("IP lookup failed");
+          loc = { name: j.city || "Local Area", lat: j.latitude, lon: j.longitude };
+        }
+
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=us_aqi,pm2_5`;
+
+        const [wr, ar] = await Promise.all([fetch(wUrl), fetch(aUrl).catch(() => null)]);
+        const w = await wr.json();
+        const a = ar && ar.ok ? await ar.json() : null;
+
+        const nowHour = new Date().getHours();
+        const hourly = [];
+        for (let i = 0; i < 4; i++) {
+          const idx = Math.min(nowHour + i, (w.hourly.time || []).length - 1);
+          const iso = w.hourly.time[idx] || "";
+          const hr = Number(iso.slice(11, 13));
+          const lbl = i === 0 ? "Now" : `${hr % 12 || 12}${hr >= 12 ? "PM" : "AM"}`;
+          const code = w.hourly.weather_code[idx] ?? 0;
+          const em = (WMO[code] || WMO[0]).emoji;
+          hourly.push({ h: lbl, t: w.hourly.temperature_2m[idx], e: em });
+        }
+
+        weatherData = {
+          city: loc.name,
+          tempC: w.current.temperature_2m,
+          feelsC: w.current.apparent_temperature,
+          humidity: w.current.relative_humidity_2m,
+          windKmh: w.current.wind_speed_10m,
+          wmo: w.current.weather_code,
+          isDay: w.current.is_day,
+          highC: w.daily.temperature_2m_max[0],
+          lowC: w.daily.temperature_2m_min[0],
+          aqi: a?.current?.us_aqi ?? 50,
+          pm25: Math.round((a?.current?.pm2_5 ?? 12) * 10) / 10,
+          hourly,
+          live: true
+        };
+        status.textContent = `Live · ${loc.name} · Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (err) {
+        status.textContent = `Offline / sample data shown (${err.message})`;
+      }
+      renderWeather();
+    }
+
+    async function searchCity() {
+      const q = document.getElementById("cityInput").value.trim();
+      if (!q) return;
+      const status = document.getElementById("weatherStatus");
+      status.textContent = `Searching "${q}"…`;
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&format=json`);
+        const data = await res.json();
+        if (!data.results || !data.results.length) throw new Error("City not found");
+        const c = data.results[0];
+        cfg.customCity = { name: c.name, lat: c.latitude, lon: c.longitude };
+        cfg.locationPreset = "custom";
+        saveCfg();
+        fetchWeather();
+      } catch (err) {
+        status.textContent = `Could not find "${q}"`;
+      }
+    }
+
+    // ---- Build Palette Swatches ----
+    const dotsWrap = document.getElementById("paletteDots");
+    Object.entries(PALETTES).forEach(([key, val]) => {
+      const b = document.createElement("button");
+      b.className = "dot" + (cfg.palette === key ? " active" : "");
+      b.style.background = val.swatch;
+      b.title = key;
+      b.setAttribute("aria-label", `Palette ${key}`);
+      b.addEventListener("click", () => {
+        cfg.palette = key;
+        saveCfg();
+        document.querySelectorAll(".dot").forEach((d) => d.classList.remove("active"));
+        b.classList.add("active");
+        renderClock();
+        renderWeather();
+      });
+      dotsWrap.appendChild(b);
+    });
+
+    // ---- Wire Controls ----
+    const bindSelect = (id, key, onAfter) => {
+      const el = document.getElementById(id);
+      el.value = cfg[key];
+      el.addEventListener("change", () => {
+        cfg[key] = el.value;
+        saveCfg();
+        if (onAfter) onAfter();
+      });
+    };
+
+    bindSelect("clockStyle", "clockStyle", renderClock);
+    bindSelect("weatherStyle", "weatherStyle", renderWeather);
+    bindSelect("colorMode", "colorMode", () => { renderClock(); renderWeather(); });
+    bindSelect("timeFormat", "timeFormat", renderClock);
+    bindSelect("tempUnit", "tempUnit", renderWeather);
+    bindSelect("locationPreset", "locationPreset", () => {
+      document.getElementById("citySearchWrap").style.display = cfg.locationPreset === "custom" ? "flex" : "none";
+      if (cfg.locationPreset !== "custom") fetchWeather();
+    });
+    document.getElementById("citySearchWrap").style.display = cfg.locationPreset === "custom" ? "flex" : "none";
+
+    document.getElementById("citySearchBtn").addEventListener("click", searchCity);
+    document.getElementById("cityInput").addEventListener("keydown", (e) => { if (e.key === "Enter") searchCity(); });
+    document.getElementById("refreshWeatherBtn").addEventListener("click", fetchWeather);
+
+    const toggleFocus = (on) => document.body.classList.toggle("focus-mode", on);
+    document.getElementById("focusBtn").addEventListener("click", () => toggleFocus(true));
+    document.getElementById("exitFocusBtn").addEventListener("click", () => toggleFocus(false));
+
+    // ---- PWA Install Prompt ----
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").style.display = "inline-flex";
+    });
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      document.getElementById("installBtn").style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if (cfg.colorMode === "auto") { renderClock(); renderWeather(); }
+      });
+    }
+
+    renderClock();
+    renderWeather();
+    fetchWeather();
+    setInterval(renderClock, 250);
+    setInterval(fetchWeather, 10 * 60 * 1000);
+  </script>
+</body>
+</html>
