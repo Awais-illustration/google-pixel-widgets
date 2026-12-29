@@ -1,0 +1,160 @@
+{
+    "layout": {
+        "type": "layout",
+        "pages": ["appearance-page", "display-page"],
+        "appearance-page": {
+            "type": "page",
+            "title": "Appearance",
+            "sections": ["style-section", "color-section"]
+        },
+        "display-page": {
+            "type": "page",
+            "title": "Display",
+            "sections": ["time-section", "extra-section"]
+        },
+        "style-section": {
+            "type": "section",
+            "title": "Widget Shape & Style",
+            "keys": ["clock-style", "surface-style", "widget-scale", "font-family"]
+        },
+        "color-section": {
+            "type": "section",
+            "title": "Light / Dark & Material You Palette",
+            "keys": ["color-mode", "color-theme", "surface-opacity", "show-shadow"]
+        },
+        "time-section": {
+            "type": "section",
+            "title": "Clock Options",
+            "keys": ["use-24h", "show-seconds", "smooth-seconds", "show-date", "date-format"]
+        },
+        "extra-section": {
+            "type": "section",
+            "title": "Analog Details",
+            "keys": ["show-numerals", "show-tick-marks", "custom-label"]
+        }
+    },
+    "clock-style": {
+        "type": "combobox",
+        "default": "pixel-scallop",
+        "description": "Clock shape",
+        "options": {
+            "Pixel Scallop (Minimal Pixel 7)": "pixel-scallop",
+            "Scallop Classic (Numerals & Pill)": "scallop-classic",
+            "Pixel Pebble (Tilted Analog)": "pebble-analog",
+            "Pixel Clover (4-Lobe Analog)": "clover-analog",
+            "Squircle Analog": "squircle",
+            "Stacked Digital (Pixel Lockscreen)": "stacked",
+            "Horizontal Digital (At a Glance)": "horizontal"
+        }
+    },
+    "color-mode": {
+        "type": "combobox",
+        "default": "auto",
+        "description": "Light / Dark mode",
+        "tooltip": "Auto switches live when you change Light or Dark mode in Linux Mint Themes",
+        "options": {
+            "Auto (Follow Linux Mint)": "auto",
+            "Light": "light",
+            "Dark": "dark"
+        }
+    },
+    "color-theme": {
+        "type": "combobox",
+        "default": "lemongrass",
+        "description": "Color palette",
+        "options": {
+            "Lemongrass (Pixel 7)": "lemongrass",
+            "Ocean (Aqua Blue)": "ocean",
+            "Sage (Forest Green)": "sage",
+            "Lavender (Pixel Iris)": "lavender",
+            "Peach (Warm Terracotta)": "peach",
+            "Monochrome (Neutral)": "mono"
+        }
+    },
+    "surface-style": {
+        "type": "combobox",
+        "default": "filled",
+        "description": "Surface style",
+        "options": {
+            "Filled (Material You Tonal)": "filled",
+            "Translucent (Frosted Glass)": "translucent",
+            "Minimal (Frameless)": "minimal"
+        }
+    },
+    "surface-opacity": {
+        "type": "scale",
+        "default": 98,
+        "min": 20,
+        "max": 100,
+        "step": 2,
+        "description": "Background opacity (%)"
+    },
+    "widget-scale": {
+        "type": "scale",
+        "default": 1.0,
+        "min": 0.6,
+        "max": 2.0,
+        "step": 0.05,
+        "description": "Widget scale"
+    },
+    "font-family": {
+        "type": "combobox",
+        "default": "Montserrat",
+        "description": "Font family",
+        "options": {
+            "Montserrat (Geometric)": "Montserrat",
+            "Jost (Futura-inspired)": "Jost",
+            "Ubuntu Sans": "Ubuntu Sans",
+            "Red Hat Text": "Red Hat Text",
+            "Noto Sans": "Noto Sans"
+        }
+    },
+    "show-shadow": {
+        "type": "switch",
+        "default": true,
+        "description": "Soft drop shadow"
+    },
+    "use-24h": {
+        "type": "switch",
+        "default": false,
+        "description": "Use 24-hour format"
+    },
+    "show-seconds": {
+        "type": "switch",
+        "default": true,
+        "description": "Show seconds"
+    },
+    "smooth-seconds": {
+        "type": "switch",
+        "default": false,
+        "description": "Smooth sweeping second hand/dot (analog)",
+        "tooltip": "Uses higher refresh rate for fluid motion"
+    },
+    "show-date": {
+        "type": "switch",
+        "default": true,
+        "description": "Show date"
+    },
+    "date-format": {
+        "type": "entry",
+        "default": "%a, %b %-d",
+        "description": "Date format (strftime)",
+        "tooltip": "Example: %a, %b %-d  ->  Mon, Dec 28"
+    },
+    "show-numerals": {
+        "type": "switch",
+        "default": true,
+        "description": "Show 12 / 3 / 6 / 9 numerals (classic analog)"
+    },
+    "show-tick-marks": {
+        "type": "switch",
+        "default": true,
+        "description": "Show subtle dial markers (classic analog)"
+    },
+    "custom-label": {
+        "type": "entry",
+        "default": "",
+        "description": "Optional subtitle label",
+        "tooltip": "Overrides the date label if non-empty"
+    }
+}
